@@ -152,6 +152,11 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: generate pinned protobuf stubs
         run: make proto-go
+      # models/*.pb.go is committed so tools that never run protoc (Dependabot,
+      # `go get` from a clean clone) can resolve the models package. Fail if the
+      # committed stubs drift from the .proto sources.
+      - name: committed protobuf stubs are up to date
+        run: test -z "$(git status --porcelain -- models/)" || { git status --short -- models/; exit 1; }
       - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
           # Same pin as GOLANGCI_LINT_VERSION in the Makefile.
